@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react'; 
 import { useRouter } from 'next/navigation';
-import { getCurrentUser } from '@/lib/client-auth';
+import { getCurrentUser, restorePersistedUser } from '@/lib/client-auth';
 import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import logo from '@/components/shared/logo.png';
@@ -16,12 +16,20 @@ export default function RegisterPage() {
   const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
-    const user = getCurrentUser();
-    if (user) {
-      router.replace('/dashboard');
-    } else {
-      setCheckingAuth(false);
-    }
+    let isMounted = true;
+    const checkAuth = async () => {
+      const user = getCurrentUser() || (await restorePersistedUser());
+      if (!isMounted) return;
+      if (user) {
+        router.replace('/dashboard');
+      } else {
+        setCheckingAuth(false);
+      }
+    };
+    void checkAuth();
+    return () => {
+      isMounted = false;
+    };
   }, [router]);
 
   if (checkingAuth) {

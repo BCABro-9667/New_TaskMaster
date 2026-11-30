@@ -1,6 +1,5 @@
-const CACHE_NAME = 'taskmaster-cache-v4';
+const CACHE_NAME = 'taskmaster-cache-v5';
 const PRECACHE_ASSETS = [
-  '/',
   '/manifest.json',
   '/icon-32x32.png',
   '/icon-48x48.png',
@@ -60,8 +59,14 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Strategy: Network First for API requests
-  if (url.pathname.startsWith('/api/')) {
+  // Never intercept Next.js internal assets/chunks or API routes
+  // so Turbopack/webpack chunk hashes are always fresh from the server.
+  if (url.pathname.startsWith('/_next/') || url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // Strategy: Network First for page navigations (prevents stale HTML referencing old chunk hashes)
+  if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
@@ -73,41 +78,19 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => {
+          return caches
+            .match(event.request)
+            .then((cached) => cached || caches.match('/'));
+        })
     );
     return;
   }
 
-  // Strategy: Stale-While-Revalidate for navigations and precached assets
-  if (
-    PRECACHE_ASSETS.includes(url.pathname) ||
-    event.request.mode === 'navigate'
-  ) {
+  // Strategy: Cache First with expiration for static assets (icons, manifest, images)
+  if (PRECACHE_ASSETS.includes(url.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) => {
-        return cache.match(event.request).then((cachedResponse) => {
-          const fetchedResponsePromise = fetch(event.request)
-            .then((networkResponse) => {
-              if (networkResponse.ok) {
-                cache.put(event.request, networkResponse.clone());
-              }
-              return networkResponse;
-            })
-            .catch(() => {
-              return caches.match('/');
-            });
-          return cachedResponse || fetchedResponsePromise;
-        });
-      })
-    );
-    return;
-  }
-
-  // Strategy: Cache First with expiration for static assets
-  event.respondWith(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => {
         return cache.match(event.request).then((cachedResponse) => {
           if (cachedResponse) {
             const dateHeader = cachedResponse.headers.get('date');
@@ -131,8 +114,8 @@ self.addEventListener('fetch', (event) => {
           });
         });
       })
-      .catch(() => fetch(event.request))
-  );
+    );
+  }
 });
 
 self.addEventListener('sync', (event) => {

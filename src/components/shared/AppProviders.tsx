@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { syncOfflineChanges } from '@/lib/offline-sync';
 import { OfflineProvider } from '@/contexts/OfflineContext';
 import { OfflineIndicator } from '@/components/shared/OfflineIndicator';
+import { CookieConsentBanner } from '@/components/shared/CookieConsentBanner';
 import emailjs from '@emailjs/browser';
 
 export function AppProviders({
@@ -103,6 +104,7 @@ export function AppProviders({
         <OfflineProvider>
           {children}
           <OfflineIndicator />
+          <CookieConsentBanner />
         </OfflineProvider>
       </ThemeProvider>
     </ReactQueryProvider>

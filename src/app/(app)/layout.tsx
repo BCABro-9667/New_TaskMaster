@@ -2,7 +2,7 @@
 'use client';
 
 import { Navbar } from '@/components/shared/Navbar';
-import { getCurrentUser } from '@/lib/client-auth'; // Updated import
+import { getCurrentUser, restorePersistedUser } from '@/lib/client-auth'; // Updated import
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
@@ -21,14 +21,21 @@ export default function AppLayout({
   const [isAuthCheckComplete, setIsAuthCheckComplete] = useState(false);
 
   useEffect(() => {
-    const user = getCurrentUser(); // From client-auth, synchronous
-    if (!user) {
-      router.replace('/login');
-    } else {
-      setCurrentUser(user);
-    }
-    // Mark auth check as complete after the first client-side run
-    setIsAuthCheckComplete(true);
+    let isMounted = true;
+    const verifySession = async () => {
+      const user = await restorePersistedUser();
+      if (!isMounted) return;
+      if (!user) {
+        router.replace('/login');
+      } else {
+        setCurrentUser(user);
+      }
+      setIsAuthCheckComplete(true);
+    };
+    void verifySession();
+    return () => {
+      isMounted = false;
+    };
   }, [router]);
   
   useEffect(() => {

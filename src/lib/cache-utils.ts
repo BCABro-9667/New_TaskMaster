@@ -1,8 +1,10 @@
 // Utility functions for caching data in localStorage and cookies
+import { canWriteOptionalCookies, getCookieConsent } from './cookie-consent';
 
 const CACHE_PREFIX = 'taskmaster_cache_';
 const CACHE_EXPIRY = 30 * 24 * 60 * 60 * 1000; // 30 days cache expiry for instant returning visits
 const CACHE_META_COOKIE = 'taskmaster_cache_meta';
+const PERSISTENT_COOKIE_MAX_AGE_SECONDS = 400 * 24 * 60 * 60; // Browser-max 400 days
 
 interface CacheItem<T> {
   data: T;
@@ -10,10 +12,38 @@ interface CacheItem<T> {
   expiry: number;
 }
 
-export function setAppCookie(name: string, value: string, maxAgeSeconds: number = 30 * 24 * 60 * 60): void {
-  if (typeof document === 'undefined') return;
+function getCookieSecurityAttributes(): string {
+  if (typeof window === 'undefined') return 'SameSite=Lax';
+  const isHttps = window.location.protocol === 'https:';
+  let isEmbedded = false;
   try {
-    document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; path=/; max-age=${maxAgeSeconds}; SameSite=Lax`;
+    isEmbedded = window.self !== window.top;
+  } catch {
+    isEmbedded = true;
+  }
+  if (isHttps && isEmbedded) {
+    return 'SameSite=None; Secure; Partitioned';
+  }
+  if (isHttps) {
+    return 'SameSite=Lax; Secure';
+  }
+  return 'SameSite=Lax';
+}
+
+export function setAppCookie(
+  name: string,
+  value: string,
+  maxAgeSeconds: number = PERSISTENT_COOKIE_MAX_AGE_SECONDS,
+  options?: { essential?: boolean }
+): void {
+  if (typeof document === 'undefined') return;
+  if (!options?.essential && !canWriteOptionalCookies(getCookieConsent())) {
+    return;
+  }
+  try {
+    const expires = new Date(Date.now() + maxAgeSeconds * 1000).toUTCString();
+    const attrs = getCookieSecurityAttributes();
+    document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; path=/; max-age=${maxAgeSeconds}; expires=${expires}; ${attrs}`;
   } catch (error) {
     console.warn('Failed to set cookie:', error);
   }
@@ -40,7 +70,8 @@ export function getAppCookie(name: string): string | null {
 export function deleteAppCookie(name: string): void {
   if (typeof document === 'undefined') return;
   try {
-    document.cookie = `${encodeURIComponent(name)}=; path=/; max-age=0; SameSite=Lax`;
+    const attrs = getCookieSecurityAttributes();
+    document.cookie = `${encodeURIComponent(name)}=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; ${attrs}`;
   } catch (error) {
     console.warn('Failed to delete cookie:', error);
   }

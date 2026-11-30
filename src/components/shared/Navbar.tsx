@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { clearCurrentUser, getCurrentUser } from '@/lib/client-auth';
+import { logoutServer } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import { LogOut, UserCircle as ProfileIcon, TrendingUp, Users, LayoutDashboard, StickyNote, MessageSquare, Link as LinkIcon, Database, HardDrive, Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -59,8 +60,13 @@ export function Navbar() {
     };
   }, []);
 
-  const handleLogout = () => {
-    clearCurrentUser();
+  const handleLogout = async () => {
+    try {
+      await logoutServer();
+    } catch {
+      // Ignore network errors during logout
+    }
+    await clearCurrentUser();
     toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
     router.replace('/');
   };
