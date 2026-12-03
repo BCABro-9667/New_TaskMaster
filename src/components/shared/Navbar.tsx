@@ -3,7 +3,12 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { clearCurrentUser, getCurrentUser } from '@/lib/client-auth';
+import {
+  AUTH_STATE_CHANGED_EVENT,
+  clearCurrentUser,
+  getCurrentUser,
+  restorePersistedUser,
+} from '@/lib/client-auth';
 import { logoutServer } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import { LogOut, UserCircle as ProfileIcon, TrendingUp, Users, LayoutDashboard, StickyNote, MessageSquare, Link as LinkIcon, Database, HardDrive, Menu } from 'lucide-react';
@@ -52,11 +57,21 @@ export function Navbar() {
 
   useEffect(() => {
     updateUserState();
+    if (!getCurrentUser()) {
+      void restorePersistedUser().then((user) => {
+        if (user) {
+          setCurrentUser(user);
+          setNavbarBrandName(user.name || 'TaskMaster');
+        }
+      });
+    }
 
     window.addEventListener('storage', updateUserState);
+    window.addEventListener(AUTH_STATE_CHANGED_EVENT, updateUserState);
 
     return () => {
       window.removeEventListener('storage', updateUserState);
+      window.removeEventListener(AUTH_STATE_CHANGED_EVENT, updateUserState);
     };
   }, []);
 

@@ -2,7 +2,11 @@
 'use client';
 
 import { Navbar } from '@/components/shared/Navbar';
-import { getCurrentUser, restorePersistedUser } from '@/lib/client-auth'; // Updated import
+import {
+  AUTH_STATE_CHANGED_EVENT,
+  getCurrentUser,
+  restorePersistedUser,
+} from '@/lib/client-auth'; // Updated import
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
@@ -39,16 +43,39 @@ export default function AppLayout({
   }, [router]);
   
   useEffect(() => {
-    const handleStorageChange = () => {
-      const user = getCurrentUser();
-      setCurrentUser(user);
-      if (!user) {
+    let isMounted = true;
+    const syncAuth = async () => {
+      const syncUser = getCurrentUser();
+      if (syncUser) {
+        if (isMounted) setCurrentUser(syncUser);
+        return;
+      }
+      const restored = await restorePersistedUser();
+      if (!isMounted) return;
+      setCurrentUser(restored);
+      if (!restored) {
         router.replace('/');
       }
     };
-    window.addEventListener('storage', handleStorageChange);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void restorePersistedUser().then((user) => {
+          if (isMounted && user) {
+            setCurrentUser(user);
+          }
+        });
+      }
+    };
+
+    window.addEventListener('storage', syncAuth);
+    window.addEventListener(AUTH_STATE_CHANGED_EVENT, syncAuth);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
-      window.removeEventListener('storage', handleStorageChange);
+      isMounted = false;
+      window.removeEventListener('storage', syncAuth);
+      window.removeEventListener(AUTH_STATE_CHANGED_EVENT, syncAuth);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [router]);
 

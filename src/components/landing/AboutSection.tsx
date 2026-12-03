@@ -17,9 +17,9 @@ export function AboutSection() {
           </div>
         </div>
         <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-2 lg:gap-16 mt-12">
-          <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
+          <Card className="group shadow-lg hover:-translate-y-1 hover:shadow-xl hover:border-primary/40 transition-all duration-200 ease-out">
             <CardHeader className="flex flex-row items-center gap-4 pb-2">
-              <div className="bg-primary/10 p-3 rounded-full">
+              <div className="bg-primary/10 p-3 rounded-full transition-transform duration-200 group-hover:scale-110">
                 <Target className="h-6 w-6 text-primary" />
               </div>
               <CardTitle className="text-xl font-semibold">Our Mission</CardTitle>
@@ -30,9 +30,9 @@ export function AboutSection() {
               </p>
             </CardContent>
           </Card>
-          <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
+          <Card className="group shadow-lg hover:-translate-y-1 hover:shadow-xl hover:border-accent/40 transition-all duration-200 ease-out">
             <CardHeader className="flex flex-row items-center gap-4 pb-2">
-              <div className="bg-accent/10 p-3 rounded-full">
+              <div className="bg-accent/10 p-3 rounded-full transition-transform duration-200 group-hover:scale-110">
                 <Lightbulb className="h-6 w-6 text-accent" />
               </div>
               <CardTitle className="text-xl font-semibold">Our Vision</CardTitle>

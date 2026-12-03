@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { updateCurrentUser } from '@/lib/auth'; // Server Action
-import { getCurrentUser, setCurrentUser as setLocalStorageUser } from '@/lib/client-auth'; // Client-side utilities
+import { getCurrentUser, restorePersistedUser, setCurrentUser as setLocalStorageUser } from '@/lib/client-auth'; // Client-side utilities
 import type { User } from '@/types';
 import { Loader2, UserCircle, Image as ImageIcon, Save, Wallpaper, ShieldCheck, KeyRound, Lock, Palette, Settings, MessageSquare, Database } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -66,23 +66,31 @@ export default function ProfilePage() {
   });
 
   useEffect(() => {
-    const user = getCurrentUser(); 
-    if (user) {
-      setCurrentUserForForm(user);
-      form.reset({
-        name: user.name || '',
-        profileImageUrl: user.profileImageUrl || '',
-        backgroundImageUrl: user.backgroundImageUrl || '',
-        pin: '',
-        currentPin: '',
-        currentPassword: '',
-        newPassword: '',
-      });
-    } else {
-      router.replace('/login'); 
-    }
-    setShowPendingTasksHeader(getShowPendingTasksHeaderSetting());
-    setIsLoading(false);
+    let isMounted = true;
+    const initProfile = async () => {
+      const user = getCurrentUser() || (await restorePersistedUser());
+      if (!isMounted) return;
+      if (user) {
+        setCurrentUserForForm(user);
+        form.reset({
+          name: user.name || '',
+          profileImageUrl: user.profileImageUrl || '',
+          backgroundImageUrl: user.backgroundImageUrl || '',
+          pin: '',
+          currentPin: '',
+          currentPassword: '',
+          newPassword: '',
+        });
+      } else {
+        router.replace('/login');
+      }
+      setShowPendingTasksHeader(getShowPendingTasksHeaderSetting());
+      setIsLoading(false);
+    };
+    void initProfile();
+    return () => {
+      isMounted = false;
+    };
   }, [form, router]);
   
   const watchedImageUrl = form.watch('profileImageUrl');

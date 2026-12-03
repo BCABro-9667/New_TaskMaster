@@ -78,7 +78,7 @@ export function LandingNavbar() {
               <Link
                 key={link.label}
                 href={link.href}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                className="relative py-1 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-primary after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-200 hover:after:scale-x-100"
               >
                 {link.label}
               </Link>
@@ -155,7 +155,7 @@ export function LandingNavbar() {
                   Pin priorities, collaborate with assignees, and stay ahead of every deadline.
                 </p>
               </div>
-              <div className="relative mt-6 rounded-xl overflow-hidden shadow-lg bg-white/95 dark:bg-slate-900/90 p-3">
+              <div className="relative mt-6 flex items-center justify-center">
                 <Image
                   src={mockupImg}
                   alt="TaskMaster Workspace Preview"

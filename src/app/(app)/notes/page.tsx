@@ -243,14 +243,14 @@ export default function NotesPage() {
     <div className="space-y-6">
       <div className="space-y-4 no-print">
         <div className="relative flex items-center gap-3" style={{ position: 'relative', zIndex: '1' }}>
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <div className="relative flex-1 group">
+            <Search className="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
             <Input
               type="search"
               placeholder="Search notes by title or content..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 w-full"
+              className="w-full pl-8 pr-2 rounded-none border-0 border-b border-input bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary transition-colors"
             />
           </div>
           <Button asChild size="default" className="flex-shrink-0">
@@ -286,7 +286,7 @@ export default function NotesPage() {
               <Card 
                 key={note.id} 
                 id={`note-${note.id}`} 
-                className="w-full bg-card/60 shadow-sm hover:shadow-md transition-all cursor-pointer printable-note-card"
+                className="w-full bg-card/60 shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-200 cursor-pointer printable-note-card"
                 onClick={() => {
                   if (isNoteLocked) {
                     handleUnlockRequest(note, 'view');

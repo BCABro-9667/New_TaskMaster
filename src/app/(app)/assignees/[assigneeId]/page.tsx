@@ -11,7 +11,7 @@ import { Loader2, User as UserIcon, Briefcase, ListTodo, CheckCircle2, ArrowLeft
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { getCurrentUser as clientAuthGetCurrentUser } from '@/lib/client-auth';
+import { getCurrentUser as clientAuthGetCurrentUser, restorePersistedUser } from '@/lib/client-auth';
 import { useLoadingBar } from '@/hooks/use-loading-bar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -68,15 +68,23 @@ export default function AssigneeDetailPage() {
   }, [toast, start, complete]);
 
   useEffect(() => {
-    const user = clientAuthGetCurrentUser();
-    if (!user || !user.id) {
-      router.replace('/login');
-      return;
-    }
-    setCurrentUser(user);
-    if (assigneeId) {
-      fetchData(user.id, assigneeId);
-    }
+    let isMounted = true;
+    const init = async () => {
+      const user = clientAuthGetCurrentUser() || (await restorePersistedUser());
+      if (!isMounted) return;
+      if (!user || !user.id) {
+        router.replace('/login');
+        return;
+      }
+      setCurrentUser(user);
+      if (assigneeId) {
+        void fetchData(user.id, assigneeId);
+      }
+    };
+    void init();
+    return () => {
+      isMounted = false;
+    };
   }, [assigneeId, router, fetchData]);
 
   const handleDataRefresh = () => {

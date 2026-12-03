@@ -53,7 +53,7 @@ export function HeroSection() {
             alt="TaskMaster App Screenshot"
             width={650}
             height={450}
-            className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last "
+            className="mx-auto aspect-[3/2] h-auto object-contain sm:w-full lg:order-last"
             data-ai-hint="productivity app interface"
           />
         </div>

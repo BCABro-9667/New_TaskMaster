@@ -15,6 +15,11 @@ export function AppProviders({
   children: React.ReactNode;
 }>) {
   useEffect(() => {
+    // Request persistent origin storage so installed PWA auth & data survive app swipes
+    if (typeof navigator !== 'undefined' && navigator.storage?.persist) {
+      void navigator.storage.persist().catch(() => {});
+    }
+
     // Initialize EmailJS
     emailjs.init('_cWbp6XU7bcCojDbF'); // Public Key
 

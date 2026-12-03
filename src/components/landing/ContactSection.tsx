@@ -25,8 +25,8 @@ export function ContactSection() {
                 <p className="text-muted-foreground">Fill out the form or use the details below to contact us.</p>
             </div>
             <div className="space-y-4">
-              <div className="flex items-start gap-4">
-                <div className="bg-primary/10 p-3 rounded-full flex-shrink-0">
+              <div className="group flex items-start gap-4">
+                <div className="bg-primary/10 p-3 rounded-full flex-shrink-0 transition-transform duration-200 group-hover:scale-110">
                   <MapPin className="h-6 w-6 text-primary" />
                 </div>
                 <div>
@@ -34,35 +34,35 @@ export function ContactSection() {
                   <p className="text-muted-foreground">IMT Manesar, Gurgaon - 122 505 (Hr)</p>
                 </div>
               </div>
-              <div className="flex items-start gap-4">
-                <div className="bg-primary/10 p-3 rounded-full flex-shrink-0">
+              <div className="group flex items-start gap-4">
+                <div className="bg-primary/10 p-3 rounded-full flex-shrink-0 transition-transform duration-200 group-hover:scale-110">
                   <Mail className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                   <h4 className="font-semibold">Email Us</h4>
-                  <a href="mailto:avdhesh966734@gmail.com" className="text-muted-foreground hover:text-primary transition-colors">
+                  <a href="mailto:avdhesh966734@gmail.com" className="text-muted-foreground hover:text-primary hover:underline underline-offset-4 transition-colors">
                     avdhesh966734@gmail.com
                   </a>
                 </div>
               </div>
-              <div className="flex items-start gap-4">
-                <div className="bg-primary/10 p-3 rounded-full flex-shrink-0">
+              <div className="group flex items-start gap-4">
+                <div className="bg-primary/10 p-3 rounded-full flex-shrink-0 transition-transform duration-200 group-hover:scale-110">
                   <Phone className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                   <h4 className="font-semibold">Call Us</h4>
-                  <a href="tel:+919667346203" className="text-muted-foreground hover:text-primary transition-colors">
+                  <a href="tel:+919667346203" className="text-muted-foreground hover:text-primary hover:underline underline-offset-4 transition-colors">
                     +91 96673 46203
                   </a>
                 </div>
               </div>
-              <div className="flex items-start gap-4">
-                <div className="bg-primary/10 p-3 rounded-full flex-shrink-0">
+              <div className="group flex items-start gap-4">
+                <div className="bg-primary/10 p-3 rounded-full flex-shrink-0 transition-transform duration-200 group-hover:scale-110">
                   <LinkIcon className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                   <h4 className="font-semibold">Developer Portfolio</h4>
-                  <a href="https://avdheshh-portfolio.netlify.app/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+                  <a href="https://avdheshh-portfolio.netlify.app/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary hover:underline underline-offset-4 transition-colors">
                     avdheshh-portfolio.netlify.app
                   </a>
                 </div>

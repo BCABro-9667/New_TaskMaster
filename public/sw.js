@@ -1,4 +1,4 @@
-const CACHE_NAME = 'taskmaster-cache-v5';
+const CACHE_NAME = 'taskmaster-cache-v7';
 const PRECACHE_ASSETS = [
   '/manifest.json',
   '/icon-32x32.png',
@@ -39,7 +39,7 @@ self.addEventListener('activate', (event) => {
       .then((cacheNames) => {
         return Promise.all(
           cacheNames.map((cacheName) => {
-            if (cacheName !== CACHE_NAME) {
+            if (cacheName !== CACHE_NAME && cacheName !== 'taskmaster-auth-v1') {
               return caches.delete(cacheName);
             }
           })
@@ -59,31 +59,13 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Never intercept Next.js internal assets/chunks or API routes
-  // so Turbopack/webpack chunk hashes are always fresh from the server.
-  if (url.pathname.startsWith('/_next/') || url.pathname.startsWith('/api/')) {
-    return;
-  }
-
-  // Strategy: Network First for page navigations (prevents stale HTML referencing old chunk hashes)
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse.ok) {
-            const cacheableResponse = networkResponse.clone();
-            caches
-              .open(CACHE_NAME)
-              .then((cache) => cache.put(event.request, cacheableResponse));
-          }
-          return networkResponse;
-        })
-        .catch(() => {
-          return caches
-            .match(event.request)
-            .then((cached) => cached || caches.match('/'));
-        })
-    );
+  // Never intercept Next.js internal assets/chunks, API routes, or HTML navigations
+  // so chunk hashes and SSR redirects are always fresh and never stall on SW stream tees.
+  if (
+    url.pathname.startsWith('/_next/') ||
+    url.pathname.startsWith('/api/') ||
+    event.request.mode === 'navigate'
+  ) {
     return;
   }
 

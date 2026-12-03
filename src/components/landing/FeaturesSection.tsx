@@ -100,9 +100,9 @@ export function FeaturesSection() {
         {/* Highlighted 3-Pillar Cards: Task Management, URL Storage, Notes */}
         <div className="grid gap-6 md:grid-cols-3 mb-20">
           {corePillars.map((pillar) => (
-            <Card key={pillar.title} className="border-primary/15 shadow-md hover:shadow-xl transition-shadow bg-card flex flex-col">
+            <Card key={pillar.title} className="group border-primary/15 shadow-md hover:-translate-y-1 hover:shadow-xl hover:border-primary/40 transition-all duration-200 ease-out bg-card flex flex-col">
               <CardHeader>
-                <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+                <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 transition-transform duration-200 group-hover:scale-110">
                   {pillar.icon}
                 </div>
                 <CardTitle className="text-2xl font-headline">{pillar.title}</CardTitle>
@@ -131,12 +131,12 @@ export function FeaturesSection() {
           {features.map((feature, index) => (
             <div
               key={feature.title}
-              className={`grid items-center gap-8 lg:grid-cols-2 lg:gap-12 ${
+              className={`group grid items-center gap-8 lg:grid-cols-2 lg:gap-12 ${
                 index % 2 !== 0 ? 'lg:grid-flow-row-dense' : ''
               }`}
             >
               <div className={`space-y-4 ${index % 2 !== 0 ? 'lg:col-start-2' : ''}`}>
-                <div className="inline-block rounded-lg bg-primary/10 p-3">
+                <div className="inline-block rounded-lg bg-primary/10 p-3 transition-transform duration-200 group-hover:scale-110">
                   {feature.icon}
                 </div>
                 <h3 className="text-2xl font-bold font-headline">{feature.title}</h3>
@@ -147,7 +147,7 @@ export function FeaturesSection() {
                 alt={feature.imageAlt}
                 width={550}
                 height={310}
-                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover object-center sm:w-full "
+                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover object-center sm:w-full transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                 data-ai-hint={feature.imageHint}
               />
             </div>

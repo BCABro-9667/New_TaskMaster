@@ -9,52 +9,42 @@ import { TestimonialsSection } from '@/components/landing/TestimonialsSection';
 import { CustomCursor } from '@/components/landing/CustomCursor';
 import { AnimatedSection } from '@/components/landing/AnimatedSection';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { ContactSection } from '@/components/landing/ContactSection';
-import { restorePersistedUser } from '@/lib/client-auth';
+import { getCurrentUser, restorePersistedUser } from '@/lib/client-auth';
 
 export default function LandingPage() {
-  const router = useRouter();
   const [isRedirectingToDashboard, setIsRedirectingToDashboard] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
+    const syncUser = getCurrentUser();
+    if (syncUser) {
+      setIsRedirectingToDashboard(true);
+      window.location.replace('/dashboard');
+      return () => {
+        isMounted = false;
+      };
+    }
+
     const checkPersistedSession = async () => {
       const user = await restorePersistedUser();
       if (isMounted && user) {
         setIsRedirectingToDashboard(true);
-        router.replace('/dashboard');
+        window.location.replace('/dashboard');
       }
     };
     void checkPersistedSession();
     return () => {
       isMounted = false;
     };
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     document.body.classList.add('hide-cursor');
     return () => {
       document.body.classList.remove('hide-cursor');
     };
-  }, []);
-
-  // Prefetch critical resources
-  useEffect(() => {
-    const prefetchPages = [
-      '/login',
-      '/register',
-      '/dashboard',
-      '/notes'
-    ];
-    
-    prefetchPages.forEach(page => {
-      const link = document.createElement('link');
-      link.rel = 'prefetch';
-      link.href = page;
-      document.head.appendChild(link);
-    });
   }, []);
 
   if (isRedirectingToDashboard) {

@@ -77,7 +77,8 @@ function verifySessionToken(token: string): User | null {
 async function getServerCookieOptions() {
   const reqHeaders = await headers();
   const forwardedProto = reqHeaders.get('x-forwarded-proto');
-  const isHttps = forwardedProto === 'https';
+  const primaryProto = forwardedProto?.split(',')[0]?.trim().toLowerCase();
+  const isHttps = primaryProto === 'https';
   const secFetchSite = reqHeaders.get('sec-fetch-site');
   const isCrossSite = secFetchSite === 'cross-site';
 
@@ -123,6 +124,14 @@ export async function getServerSessionUser(): Promise<User | null> {
   } catch {
     return null;
   }
+}
+
+export async function refreshServerSession(): Promise<User | null> {
+  const user = await getServerSessionUser();
+  if (user) {
+    await setServerSessionCookie(user);
+  }
+  return user;
 }
 
 export async function logoutServer(): Promise<void> {

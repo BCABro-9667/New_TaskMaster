@@ -127,14 +127,14 @@ export default function AssigneesPage() {
   return (
     <div className="space-y-8">
       <div className="relative flex items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        <div className="relative flex-1 group">
+          <Search className="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
           <Input
             type="search"
             placeholder="Search assignees by name or designation..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 w-full"
+            className="w-full pl-8 pr-2 rounded-none border-0 border-b border-input bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary transition-colors"
           />
         </div>
         <Button onClick={() => setIsCreateDialogOpen(true)} disabled={!currentUser?.id} className="flex-shrink-0">

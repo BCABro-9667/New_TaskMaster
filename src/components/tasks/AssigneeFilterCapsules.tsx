@@ -104,10 +104,10 @@ export function AssigneeFilterCapsules({
         onClick={() => handleCapsuleClick('all')}
         aria-pressed={selectedAssigneeIds.length === 0}
         className={cn(
-          'inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-all border',
+          'inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ease-out border hover:-translate-y-0.5 active:scale-[0.97]',
           selectedAssigneeIds.length === 0
-            ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-            : 'bg-card text-foreground border-border hover:bg-muted/70'
+            ? 'bg-primary text-primary-foreground border-primary shadow-sm hover:shadow-md'
+            : 'bg-card text-foreground border-border hover:bg-muted/70 hover:border-primary/40'
         )}
       >
         <Users className="h-3.5 w-3.5" />
@@ -123,10 +123,10 @@ export function AssigneeFilterCapsules({
             onClick={() => handleCapsuleClick(assignee.id)}
             aria-pressed={isSelected}
             className={cn(
-              'inline-flex shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1 text-sm font-medium transition-all border',
+              'inline-flex shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1 text-sm font-medium transition-all duration-200 ease-out border hover:-translate-y-0.5 active:scale-[0.97]',
               isSelected
-                ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-                : 'bg-card text-foreground border-border hover:bg-muted/70'
+                ? 'bg-primary text-primary-foreground border-primary shadow-sm hover:shadow-md'
+                : 'bg-card text-foreground border-border hover:bg-muted/70 hover:border-primary/40'
             )}
           >
             <Avatar className="h-6 w-6">
@@ -155,10 +155,10 @@ export function AssigneeFilterCapsules({
           onClick={() => handleCapsuleClick(UNASSIGNED_FILTER_ID)}
           aria-pressed={selectedAssigneeIds.includes(UNASSIGNED_FILTER_ID)}
           className={cn(
-            'inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-all border',
+            'inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ease-out border hover:-translate-y-0.5 active:scale-[0.97]',
             selectedAssigneeIds.includes(UNASSIGNED_FILTER_ID)
-              ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-              : 'bg-card text-foreground border-border hover:bg-muted/70'
+              ? 'bg-primary text-primary-foreground border-primary shadow-sm hover:shadow-md'
+              : 'bg-card text-foreground border-border hover:bg-muted/70 hover:border-primary/40'
           )}
         >
           <span>Unassigned</span>

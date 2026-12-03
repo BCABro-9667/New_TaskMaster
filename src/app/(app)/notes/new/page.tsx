@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { useCreateNote, useNoteCategories } from '@/hooks/use-notes';
-import { getCurrentUser } from '@/lib/client-auth';
+import { getCurrentUser, restorePersistedUser } from '@/lib/client-auth';
 import type { User } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -46,12 +46,20 @@ export default function NewNotePage() {
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
   useEffect(() => {
-    const user = getCurrentUser();
-    if (!user) {
-      router.replace('/login');
-    } else {
-      setCurrentUser(user);
-    }
+    let isMounted = true;
+    const ensureUser = async () => {
+      const user = getCurrentUser() || (await restorePersistedUser());
+      if (!isMounted) return;
+      if (!user) {
+        router.replace('/login');
+      } else {
+        setCurrentUser(user);
+      }
+    };
+    void ensureUser();
+    return () => {
+      isMounted = false;
+    };
   }, [router]);
 
   const { mutate: createNote } = useCreateNote(currentUser?.id);
